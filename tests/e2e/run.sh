@@ -336,12 +336,16 @@ first="$(kubectl -n agents logs e2e-first-instant -c agent 2>/dev/null)"
 door="$(awk '$1 == "mcp-server" {print $2; exit}' <<<"$first")"
 refused="$(awk '$1 == "internet-tcp" || $1 == "internet-dns" || $1 == "cluster-dns" || $1 == "api-server"' <<<"$first")"
 tries="$(grep -c '^internet-tcp ' <<<"$first")"
+silent=""
+for probe in internet-tcp internet-dns cluster-dns api-server; do grep -q "^$probe " <<<"$first" || silent="$silent $probe"; done
 if [ "$door" = answered ]; then
   pass "control: a pod made from the agents' Job reaches the MCP server on its first try after the gate"
 else
   fail "control: a pod made from the agents' Job did not reach the MCP server on its first try, so its silence below proves nothing: $(sort <<<"$first" | uniq -c | tr -s ' ' | paste -sd ';' -)"
 fi
-if [ "$tries" -gt 0 ] && ! grep -q ' answered$' <<<"$refused"; then
+if [ -n "$silent" ]; then
+  fail "a pod made from the agents' Job reported nothing for:$silent, so its silence below proves nothing"
+elif [ "$tries" -gt 0 ] && ! grep -q ' answered$' <<<"$refused"; then
   pass "a pod made from the agents' Job, asking from its first instant, got no answer from the internet (TCP and DNS), the cluster's CoreDNS or the API server ($(wc -l <<<"$refused" | tr -d ' ') tries in 3 s)"
 else
   fail "a pod made from the agents' Job got an answer at its first instant: $(grep ' answered$' <<<"$refused" | sort | uniq -c | tr -s ' ' | paste -sd ';' -)"
