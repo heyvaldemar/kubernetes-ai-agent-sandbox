@@ -1,6 +1,14 @@
 # gVisor release used for the runsc runtime, and the SHA-512 of its bundle per
 # architecture, as published next to it. scripts/install-gvisor.sh refuses a
 # bundle whose hash does not match.
-# release   arch     sha512
-20261116    x86_64  c87d792d5842efb70c38ee822124cfe0821a547715e7abcf3f2b14997cd02784edaa0b91e238ec5c27a25a1b9e00bf98113398eb62a0778d8d20d4e222f8b0e0
-20261116    aarch64  a64ce2d5ba6825a0a6459ee6a9ce40164749c2d276a945b885673988c4e545e66b2f4ef3a08e068a26cca676061c8c5e8ba982156feb786f0eab995f5b8b854d
+#
+# release is the release's day, which scripts/check-freshness.py (the fleet's one
+# copy) orders. point is the release the bundle comes from, and the only part
+# of the lock the installer fetches by: the bucket's path for a bare day,
+# releases/release/<day>/, serves that day's newest point release, so a hash
+# pinned against it stops matching when the next point release is cut, and it
+# can hold a release younger than three days (on 13 December 2026 it served
+# 20261207.4, published 12 December, not 20261207.3).
+# release   arch     sha512   point
+20261207    x86_64   6cad8708a0adcbf4e197749c8e32247f0ece8f9c9871182a96a09f32688aded71b5511fae22e7091d99153d478de6037518b4fffac47f4bd28fa35388914f6b9  20261207.3
+20261207    aarch64  9738ef24936cf0f6665a171fa7504ef16b2640fcefd85506a476acc4c91955f479b29215bbc199800c63b36f4141d01eca30291b349b8b61ab7642d78bbda81f  20261207.3

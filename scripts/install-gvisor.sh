@@ -5,7 +5,9 @@
 #
 # The release and the SHA-512 of its bundle per architecture come from
 # gvisor.lock. A bundle whose hash differs is refused: a runtime is the one
-# binary every sandboxed process trusts.
+# binary every sandboxed process trusts. The bundle is fetched from the lock's
+# point release (release/<point>/), never from the bare day's path, which
+# serves whatever point release of that day is newest.
 #
 # kind/cluster.yaml already registers the runsc handler with containerd; this
 # supplies the binaries it points at. Needs docker and kind on PATH.
@@ -22,14 +24,20 @@ nodes="$(kind get nodes --name "$CLUSTER")"
 
 for node in $nodes; do
   arch="$(docker exec "$node" uname -m)"
-  read -r release pinned < <(awk -v a="$arch" '$1 !~ /^#/ && $2 == a {print $1, $3}' "$ROOT/gvisor.lock")
+  read -r release pinned point < <(awk -v a="$arch" '$1 !~ /^#/ && $2 == a {print $1, $3, $4}' "$ROOT/gvisor.lock")
   [ -n "${pinned:-}" ] || { echo "$node: no gVisor pin for $arch in gvisor.lock" >&2; exit 1; }
+  # The point release has to belong to the day the lock names, or the freshness
+  # check and the installer would be talking about two different releases.
+  case "${point:-}" in
+    "$release".[0-9]*) ;;
+    *) echo "$node: gvisor.lock names point release '${point:-}' for $arch, which is not a release of day $release. Not installing." >&2; exit 1 ;;
+  esac
   bundle="$WORK/gvisor-$arch.tar.bz2"
   if [ ! -f "$bundle" ]; then
-    curl -fsSL --retry 3 -o "$bundle" "https://storage.googleapis.com/gvisor/releases/release/$release/$arch/gvisor.tar.bz2"
+    curl -fsSL --retry 3 -o "$bundle" "https://storage.googleapis.com/gvisor/releases/release/$point/$arch/gvisor.tar.bz2"
     got="$(sha512 "$bundle")"
     if [ "$got" != "$pinned" ]; then
-      echo "gVisor $release $arch: sha512 $got, pinned $pinned. Not installing." >&2
+      echo "gVisor $point $arch: sha512 $got, pinned $pinned. Not installing." >&2
       exit 1
     fi
     mkdir -p "$WORK/$arch"
