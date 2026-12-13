@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+_(no unreleased changes yet)_
+
+## [1.5.0] - 2026-12-13
+
 ### Added
 
 - A second measurement of an upstream default, separate from this repository's own checks ([ADR 8](docs/decisions/0008-measured-sandboxd-fileops.md)). `tests/upstream-sandboxd/` builds kubernetes-sigs/agent-sandbox's `sandboxd` daemon from two tags (no per-tag image is published), runs each standalone under `docker`, and measures how it answers a few file operations: `GET` of a named pipe and a device node ([#2222](https://github.com/kubernetes-sigs/agent-sandbox/pull/2222)) and `DELETE` of an in-root symlink ([#2218](https://github.com/kubernetes-sigs/agent-sandbox/pull/2218)). The version is a parameter (`BASELINE_TAG`, `CANDIDATE_TAG`, recorded in `UPSTREAM.txt`). Measured 2026-11-15, v1.0.10 against v1.0.11: the named pipe `GET` hangs on v1.0.10 and returns `400 INVALID_ARGUMENT` on v1.0.11; the device `GET` opens the device and returns `200` on v1.0.10 and `400` on v1.0.11; the in-root symlink `DELETE` follows the link and deletes the target on v1.0.10 and removes the link leaving the target on v1.0.11. The new workflow `upstream-sandboxd.yml` runs it on demand and when its own files change; it writes no badge and is not a row of the claims table. Two honest limits are kept with the result: the device measured (`/dev/zero`) answers `200` rather than hanging on v1.0.10, and an escaping symlink is already refused on v1.0.10, so the symlink data loss is for in-root targets only.
@@ -145,7 +149,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - A threat model, including a finding: on a node with swap, a pod under gVisor is held to its pod's RAM plus unlimited swap, not to its memory limit.
 - Four decision records.
 
-[Unreleased]: https://github.com/heyvaldemar/kubernetes-ai-agent-sandbox/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/heyvaldemar/kubernetes-ai-agent-sandbox/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/heyvaldemar/kubernetes-ai-agent-sandbox/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/heyvaldemar/kubernetes-ai-agent-sandbox/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/heyvaldemar/kubernetes-ai-agent-sandbox/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/heyvaldemar/kubernetes-ai-agent-sandbox/compare/v1.2.0...v1.3.0
