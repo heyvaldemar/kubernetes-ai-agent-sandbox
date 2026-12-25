@@ -122,7 +122,7 @@ _(no unreleased changes yet)_
 
 ### Changed
 
-- The threat model cites [gVisor issue 13267](https://github.com/google/gvisor/issues/13267), the LimitedSwap variant of the swap finding, fixed in June 2026 and included in the pinned release 20261005, and links the report of the default NoSwap case this repository measured, [gVisor issue 15756](https://github.com/google/gvisor/issues/15756).
+- The threat model cites [gVisor issue 13267](https://github.com/gvisor/gvisor/issues/13267), the LimitedSwap variant of the swap finding, fixed in June 2026 and included in the pinned release 20261005, and links the report of the default NoSwap case this repository measured, [gVisor issue 15756](https://github.com/gvisor/gvisor/issues/15756).
 
 ### Removed
 
